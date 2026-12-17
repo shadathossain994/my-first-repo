@@ -11,7 +11,7 @@ books/<slug>/config.json and adds/updates the entry in books.json.
 Then commit + push; Vercel redeploys automatically (or redeploy manually).
 Requires: PyMuPDF (fitz) and Pillow.
 """
-import argparse, json, pathlib, sys
+import argparse, base64, hashlib, json, pathlib, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 
@@ -67,6 +67,31 @@ def main():
         "chapters": old_cfg.get("chapters", []) if not starts else [],
     }
     cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2))
+
+    # Pack pages into bundles (fast lazy loading) + base64 data for git push
+    bundles_dir = book_dir / "bundles"; bundles_dir.mkdir(exist_ok=True)
+    data_dir = root / "data"; data_dir.mkdir(exist_ok=True)
+    for old in list(bundles_dir.glob("bundle-*.bin")) + list(data_dir.glob(f"bundle-{a.slug}-*.b64")):
+        old.unlink()
+    page_files = sorted(pages_dir.glob("page-*.webp"))
+    bundles, cur, size, idx = [], [], 0, 0
+    def flush(cur, idx):
+        blob = b"".join(pathlib.Path(f).read_bytes() for f, pg, o, l in cur)
+        name = f"bundle-{idx:02d}.bin"
+        (bundles_dir / name).write_bytes(blob)
+        (data_dir / f"bundle-{a.slug}-{idx:02d}.b64").write_text(base64.b64encode(blob).decode())
+        bundles.append({"file": f"bundles/{name}", "sha1": hashlib.sha1(blob).hexdigest(),
+                        "size": len(blob), "entries": [[pg, o, l] for f, pg, o, l in cur]})
+    for i, f in enumerate(page_files, 1):
+        l = f.stat().st_size
+        if size + l > 900000 and cur:
+            flush(cur, idx); idx += 1; cur = []; size = 0
+        cur.append((str(f), i, size, l)); size += l
+    if cur: flush(cur, idx)
+    (bundles_dir / "manifest.json").write_text(json.dumps({"bundles": bundles}))
+    cover = page_files[0].read_bytes()
+    (data_dir / f"cover-{a.slug}.b64").write_text(base64.b64encode(cover).decode())
+    print(f"packed {len(bundles)} bundles")
 
     books_path = root / "books.json"
     data = json.loads(books_path.read_text()) if books_path.exists() else {"books": []}
