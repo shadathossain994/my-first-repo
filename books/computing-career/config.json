@@ -1,0 +1,140 @@
+{
+  "_note": "v6 final 362 pages",
+  "authors": "Shadate Hossen · Abu Sayeed Hasan",
+  "chapterStarts": [
+    2,
+    18,
+    43,
+    57,
+    73,
+    89,
+    105,
+    128,
+    147,
+    169,
+    190,
+    207,
+    225,
+    243,
+    260,
+    281,
+    301,
+    320
+  ],
+  "chapters": [
+    {
+      "n": 1,
+      "printed": 2,
+      "title_bn": "কম্পিউটার পরিচিতি ও দৈনন্দিন জীবনে এর ব্যবহার",
+      "title_en": "Computer Introduction & Daily Life"
+    },
+    {
+      "n": 2,
+      "printed": 18,
+      "title_bn": "হার্ডওয়্যার ও সফটওয়্যার: কম্পিউটারের ভেতর-বাইর",
+      "title_en": "Hardware & Software"
+    },
+    {
+      "n": 3,
+      "printed": 43,
+      "title_bn": "ডেস্কটপ, ল্যাপটপ ও স্মার্ট ডিভাইস চেনা",
+      "title_en": "Desktop, Laptop & Smart Devices"
+    },
+    {
+      "n": 4,
+      "printed": 57,
+      "title_bn": "Windows শুরু করা: চালু, বন্ধ ও Desktop",
+      "title_en": "Getting Started with Windows"
+    },
+    {
+      "n": 5,
+      "printed": 73,
+      "title_bn": "Windows Settings: নিজের মতো করে সাজানো",
+      "title_en": "Windows Settings"
+    },
+    {
+      "n": 6,
+      "printed": 89,
+      "title_bn": "ফাইল, ফোল্ডার, ড্রাইভ ও ডেটা ব্যবস্থাপনা",
+      "title_en": "Files, Folders & Drives"
+    },
+    {
+      "n": 7,
+      "printed": 105,
+      "title_bn": "বাংলা ও ইংরেজি টাইপিং ও কিবোর্ড শর্টকাট",
+      "title_en": "Bangla & English Typing and Shortcuts"
+    },
+    {
+      "n": 8,
+      "printed": 128,
+      "title_bn": "Microsoft Word: ডকুমেন্ট তৈরি ও ফরম্যাটিং",
+      "title_en": "Microsoft Word"
+    },
+    {
+      "n": 9,
+      "printed": 147,
+      "title_bn": "Microsoft Excel: হিসাব, ফর্মুলা ও চার্ট",
+      "title_en": "Microsoft Excel"
+    },
+    {
+      "n": 10,
+      "printed": 169,
+      "title_bn": "Microsoft PowerPoint: প্রেজেন্টেশন তৈরি",
+      "title_en": "Microsoft PowerPoint"
+    },
+    {
+      "n": 11,
+      "printed": 190,
+      "title_bn": "ইন্টারনেট, ব্রাউজার ও স্মার্ট সার্চ",
+      "title_en": "Internet, Browser & Smart Search"
+    },
+    {
+      "n": 12,
+      "printed": 207,
+      "title_bn": "ই-মেইল, ক্লাউড ও অনলাইন যোগাযোগ",
+      "title_en": "Email, Cloud & Online Communication"
+    },
+    {
+      "n": 13,
+      "printed": 225,
+      "title_bn": "সাইবার নিরাপত্তা: পাসওয়ার্ড, প্রতারণা ও সুরক্ষা",
+      "title_en": "Cyber Security: Passwords, Scams & Protection"
+    },
+    {
+      "n": 14,
+      "printed": 243,
+      "title_bn": "কম্পিউটারের সাধারণ সমস্যা ও নিজে সমাধান",
+      "title_en": "Common Problems & Troubleshooting"
+    },
+    {
+      "n": 15,
+      "printed": 260,
+      "title_bn": "AI-কে কাজে লাগিয়ে কাজের গতি বৃদ্ধি",
+      "title_en": "Using AI to Work Faster"
+    },
+    {
+      "n": 16,
+      "printed": 281,
+      "title_bn": "AI দিয়ে বাস্তব কাজ: লেখা, হিসাব, প্রেজেন্টেশন ও ছবি",
+      "title_en": "Real Work with AI"
+    },
+    {
+      "n": 17,
+      "printed": 301,
+      "title_bn": "বাস্তব প্রজেক্ট: শেখা দিয়ে কাজ করে দেখানো",
+      "title_en": "Real Projects"
+    },
+    {
+      "n": 18,
+      "printed": 320,
+      "title_bn": "শব্দকোষ, শর্টকাট তালিকা ও ক্যারিয়ার গাইড",
+      "title_en": "Glossary, Shortcuts & Career Guide"
+    }
+  ],
+  "pagePad": 3,
+  "pagePattern": "pages/page-{page}.webp",
+  "printedPageOffset": 8,
+  "subtitle": "From Zero to Real-World Computer Skills",
+  "title": "COMPUTING CAREER",
+  "totalPages": 362
+}

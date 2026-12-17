@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Computing Career — Flipbook</title>
+<meta name="description" content="Computing Career বইয়ের ডিজিটাল ফ্লিপবুক সংস্করণ।">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23D90429'/%3E%3Cpath d='M32 14c-5-4-12-5-18-4v38c6-1 13 0 18 4 5-4 12-5 18-4V10c-6-1-13 0-18 4z' fill='%23fff'/%3E%3Cpath d='M32 14v38' stroke='%230F1B2D' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a href="index.html" class="tbtn" style="text-decoration:none" title="বইয়ের তাকে ফিরুন">⌂ <span class="hide-sm">তাক</span></a>
+  <button id="btnToc" class="tbtn" aria-label="সূচিপত্র খুলুন" title="সূচিপত্র (T)">☰ <span class="hide-sm">সূচিপত্র</span></button>
+  <div class="brand">
+    <strong id="bookTitle">COMPUTING CAREER</strong>
+    <small id="bookSub">From Zero to Real-World Computer Skills</small>
+  </div>
+  <div class="top-actions">
+    <button id="btnZoomOut" class="tbtn" aria-label="জুম কমান" title="জুম কমান (−)">−</button>
+    <span id="zoomLabel" class="zoom-label">100%</span>
+    <button id="btnZoomIn" class="tbtn" aria-label="জুম বাড়ান" title="জুম বাড়ান (+)">+</button>
+    <button id="btnFull" class="tbtn" aria-label="ফুলস্ক্রিন" title="ফুলস্ক্রিন (F)">⛶</button>
+  </div>
+</header>
+
+<main id="stage" aria-label="বইয়ের পৃষ্ঠা">
+  <div id="bookWrap">
+    <div id="book" class="book">
+      <div id="spread" class="spread"></div>
+      <div id="leafLayer" class="leaf-layer"></div>
+      <div class="spine" aria-hidden="true"></div>
+    </div>
+  </div>
+  <button id="btnPrev" class="nav-arrow prev" aria-label="আগের পৃষ্ঠা">‹</button>
+  <button id="btnNext" class="nav-arrow next" aria-label="পরের পৃষ্ঠা">›</button>
+  <p id="hint" class="hint">পৃষ্ঠা উল্টাতে সোয়াইপ করুন, পাশে ক্লিক করুন, বা ← → চাপুন · ডাবল-ক্লিকে জুম</p>
+</main>
+
+<footer class="bottombar">
+  <div class="progress" aria-hidden="true"><div id="progressFill"></div></div>
+  <div class="controls">
+    <button id="btnCover" class="cbtn" title="প্রচ্ছদে যান">প্রচ্ছদ</button>
+    <label class="page-jump">
+      <span>ছাপা পৃষ্ঠা</span>
+      <input id="pageInput" type="number" inputmode="numeric" min="1" aria-label="ছাপা পৃষ্ঠা নম্বর লিখে যান">
+      <button id="btnGo" class="cbtn">যান</button>
+    </label>
+    <span id="pageLabel" class="page-label" aria-live="polite">লোড হচ্ছে…</span>
+    <button id="btnBack" class="cbtn" title="শেষ প্রচ্ছদে যান">শেষ প্রচ্ছদ</button>
+  </div>
+</footer>
+
+<div id="tocOverlay" class="overlay" hidden></div>
+<aside id="toc" class="toc" aria-label="অধ্যায় সূচি" hidden>
+  <div class="toc-head">
+    <h2>সূচিপত্র <small>TABLE OF CONTENTS</small></h2>
+    <button id="btnTocClose" class="tbtn" aria-label="সূচিপত্র বন্ধ করুন">✕</button>
+  </div>
+  <nav id="tocList" class="toc-list"></nav>
+  <p class="toc-foot" id="tocAuthors"></p>
+</aside>
+
+<script src="app.js"></script>
+</body>
+</html>
