@@ -6,7 +6,8 @@ dist = root / 'dist'
 if dist.exists():
     shutil.rmtree(dist)
 dist.mkdir(parents=True)
-for name in ['index.html', 'book.html', 'app.js', 'styles.css', 'books.json', 'robots.txt']:
+for name in ['index.html', 'book.html', 'app.js', 'styles.css', 'books.json', 'robots.txt',
+    'platform.html', 'platform.js', 'supabase-config.js']:
     shutil.copy(root / name, dist / name)
 shutil.copytree(root / 'books', dist / 'books')
 slugs = [b['slug'] for b in json.loads((root / 'books.json').read_text())['books']]

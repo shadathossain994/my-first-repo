@@ -27,7 +27,9 @@ const pageUrl = (p) =>
    falls back to individual page files when no manifest is present. */
 let bundleManifest = null;
 const bundleCache = new Map(), blobCache = new Map();
+let cloudUrls = null; // signed URLs for platform (Supabase) books
 async function pageBlobUrl(p) {
+  if (cloudUrls) return cloudUrls[p - 1];
   if (blobCache.has(p)) return blobCache.get(p);
   if (!bundleManifest) return pageUrl(p);
   const b = bundleManifest.bundles.find((x) => x.entries.some((e) => e[0] === p));
@@ -160,11 +162,27 @@ function makeLeaf(w, h, leftPx, frontPage, backPage) {
   };
   leaf.append(mkFace("front", frontPage), mkFace("back", backPage));
   els.leafLayer.appendChild(leaf);
+  leaf._shades = leaf.querySelectorAll(".shade");
   return leaf;
 }
 /* Build a flip for dir (+1 next / -1 prev). Returns {set(progress), finish(commit)}
    progress 0..1. Underneath spread is swapped at the halfway point so the
    page being revealed is correct on both sides of the leaf. */
+function curlShade(leaf, t) {
+  // t 0..1 across the flip: shadow/highlight band sweeps the turning page,
+  // strongest mid-flip, like a real page curling over the spine.
+  const k = Math.sin(Math.PI * Math.max(0, Math.min(1, t)));
+  const band = 15 + 70 * t;
+  leaf._shades.forEach((sh, i) => {
+    const dirn = i === 0 ? "to left" : "to right";
+    sh.style.background =
+      "linear-gradient(" + dirn + ", rgba(0,0,0," + (0.34 * k).toFixed(3) + ") 0%, " +
+      "rgba(0,0,0," + (0.10 * k).toFixed(3) + ") " + band + "%, " +
+      "rgba(255,255,255," + (0.20 * k).toFixed(3) + ") " + Math.min(100, band + 14) + "%, " +
+      "rgba(0,0,0," + (0.16 * k).toFixed(3) + ") 100%)";
+  });
+  return k;
+}
 function buildFlip(dir) {
   const target = stepTarget(dir);
   if (target === current) return null;
@@ -259,7 +277,11 @@ function buildFlip(dir) {
   setAngle(0);
   return {
     target,
-    set(t) { t = Math.max(0, Math.min(1, t)); setAngle(t); swapUnder(t); },
+    set(t) {
+      t = Math.max(0, Math.min(1, t)); setAngle(t); swapUnder(t);
+      if (leaf) { const k = curlShade(leaf, t);
+        leaf.style.filter = "drop-shadow(" + (dir > 0 ? -14 : 14) * k + "px 6px 14px rgba(0,0,0," + (0.30 * k).toFixed(3) + "))"; }
+    },
     finish(commit) {
       if (commit) current = target;
       animating = false;
@@ -460,7 +482,28 @@ window.addEventListener("resize", () => {
 
 /* ---------- boot ---------- */
 (async function boot() {
-  try {
+  const cloudId = new URLSearchParams(location.search).get("cloud");
+  if (cloudId) {
+    try {
+      const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+      if (!window.SUPABASE_URL) throw new Error("not configured");
+      const sb = createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+      const { data: book, error } = await sb.from("books").select("*").eq("id", cloudId).single();
+      if (error || !book) throw new Error("book not found or private");
+      const paths = Array.from({ length: book.page_count }, (_, i) =>
+        book.owner + "/" + book.id + "/page-" + String(i + 1).padStart(3, "0") + ".webp");
+      const { data: signed, error: sErr } = await sb.storage.from("book-pages")
+        .createSignedUrls(paths, 60 * 60 * 6);
+      if (sErr) throw sErr;
+      cloudUrls = signed.map((x) => x.signedUrl);
+      cfg = { title: book.title, subtitle: book.author || "", authors: book.author || "",
+        totalPages: book.page_count, printedPageOffset: 0, pagePad: 3,
+        pagePattern: "", chapters: [], chapterStarts: [] };
+    } catch {
+      els.label.textContent = "বইটা পাওয়া যায়নি — private হলে owner-কে login করতে হবে।";
+      return;
+    }
+  } else try {
     const slug = new URLSearchParams(location.search).get("book") || "computing-career";
     cfg = await (await fetch("books/" + slug + "/config.json", { cache: "no-cache" })).json();
     cfg._base = "books/" + slug + "/";
