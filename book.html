@@ -6,7 +6,7 @@
 <title>Computing Career — Flipbook</title>
 <meta name="description" content="Computing Career বইয়ের ডিজিটাল ফ্লিপবুক সংস্করণ।">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23D90429'/%3E%3Cpath d='M32 14c-5-4-12-5-18-4v38c6-1 13 0 18 4 5-4 12-5 18-4V10c-6-1-13 0-18 4z' fill='%23fff'/%3E%3Cpath d='M32 14v38' stroke='%230F1B2D' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <header class="topbar">
@@ -20,6 +20,8 @@
     <button id="btnZoomOut" class="tbtn" aria-label="জুম কমান" title="জুম কমান (−)">−</button>
     <span id="zoomLabel" class="zoom-label">100%</span>
     <button id="btnZoomIn" class="tbtn" aria-label="জুম বাড়ান" title="জুম বাড়ান (+)">+</button>
+    <button id="btnThumbs" class="tbtn" aria-label="সব পৃষ্ঠা" title="সব পৃষ্ঠা (G)">▦</button>
+    <button id="btnShare" class="tbtn" aria-label="শেয়ার করুন" title="শেয়ার করুন">↗</button>
     <button id="btnFull" class="tbtn" aria-label="ফুলস্ক্রিন" title="ফুলস্ক্রিন (F)">⛶</button>
   </div>
 </header>
@@ -68,6 +70,11 @@
   <p class="toc-foot" id="tocAuthors"></p>
 </aside>
 
-<script src="app.js"></script>
+<section id="thumbs" class="thumbs" aria-label="সব পৃষ্ঠা" hidden>
+  <div class="toc-head"><h2>সব পৃষ্ঠা <small>ALL PAGES</small></h2>
+  <button id="btnThumbsClose" class="tbtn" aria-label="বন্ধ করুন">✕</button></div>
+  <div id="thumbGrid" class="thumb-grid"></div>
+</section>
+<script src="app.js?v=3"></script>
 </body>
 </html>

@@ -46,8 +46,8 @@ const pdfOfPrinted = (printed) => printed + (cfg.printedPageOffset || 0);
 
 /* ---------- layout ---------- */
 function pageSize() {
-  const availW = els.stage.clientWidth - (isSpread() ? 130 : 24);
-  const availH = els.stage.clientHeight - 34;
+  const availW = els.stage.clientWidth - (isSpread() ? 116 : 12);
+  const availH = els.stage.clientHeight - 14;
   const ratio = 0.7071; // A5
   let h = availH, w = h * ratio;
   const maxW = isSpread() ? availW / 2 : availW;
@@ -295,7 +295,7 @@ function applyZoom() {
   els.zoomLabel.textContent = Math.round(zoom * 100) + "%";
 }
 function setZoom(z, cx, cy) {
-  const next = Math.max(1, Math.min(2.6, z));
+  const next = Math.max(1, Math.min(3, z));
   if (next === 1) { panX = panY = 0; }
   else if (cx !== undefined) { // keep the point under the cursor roughly fixed
     const r = els.stage.getBoundingClientRect();
@@ -308,13 +308,26 @@ function setZoom(z, cx, cy) {
 
 /* ---------- pointer: swipe / drag-flip / click zones / pan ---------- */
 let drag = null;
+const pointers = new Map(); let pinchDist = 0;
 els.stage.addEventListener("pointerdown", (e) => {
   if (e.target.closest(".nav-arrow")) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    pinchDist = Math.hypot(a.x - b.x, a.y - b.y); drag = null; return;
+  }
   drag = { x: e.clientX, y: e.clientY, t: Date.now(), flip: null, dir: 0, moved: false, panX, panY };
   els.stage.setPointerCapture(e.pointerId);
 });
 els.stage.addEventListener("pointermove", (e) => {
-  if (!drag || animating) return;
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2 && pinchDist) {
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    setZoom(zoom * (d / pinchDist), (a.x + b.x) / 2, (a.y + b.y) / 2);
+    pinchDist = d; return;
+  }
+  if (!drag || (animating && !drag.flip)) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (zoom > 1) {
     if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
@@ -334,6 +347,7 @@ els.stage.addEventListener("pointermove", (e) => {
   }
 });
 function endDrag(e, cancelled) {
+  pointers.delete(e.pointerId); if (pointers.size < 2) pinchDist = 0;
   if (!drag) return;
   const d = drag; drag = null;
   if (d.flip) {
@@ -389,7 +403,40 @@ function openToc(open) {
 }
 $("btnToc").onclick = () => openToc(true);
 $("btnTocClose").onclick = () => openToc(false);
-els.overlay.onclick = () => openToc(false);
+els.overlay.onclick = () => { openToc(false); openThumbs(false); };
+$("btnShare").onclick = async () => {
+  const url = location.href;
+  try { if (navigator.share) { await navigator.share({ title: document.title, url }); return; } } catch {}
+  try { await navigator.clipboard.writeText(url); $("btnShare").textContent = "✓"; setTimeout(() => $("btnShare").textContent = "↗", 1600); } catch {}
+};
+let thumbsBuilt = false;
+function buildThumbs() {
+  if (thumbsBuilt) return; thumbsBuilt = true;
+  const grid = $("thumbGrid");
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    const img = e.target.querySelector("img");
+    pageBlobUrl(Number(e.target.dataset.page)).then((u) => { img.src = u; }).catch(() => {});
+  }), { root: grid, rootMargin: "300px" });
+  for (let p = 1; p <= total(); p++) {
+    const b = document.createElement("button");
+    b.className = "thumb"; b.dataset.page = p;
+    b.innerHTML = '<img alt=""><span>' + bn(p) + " / " + bn(total()) + "</span>";
+    b.onclick = () => { openThumbs(false); goTo(p); };
+    grid.appendChild(b); io.observe(b);
+  }
+}
+function openThumbs(open) {
+  $("thumbs").hidden = !open;
+  if (open) {
+    els.overlay.hidden = false; buildThumbs();
+    $("thumbGrid").querySelectorAll(".thumb").forEach((el) =>
+      el.classList.toggle("active", visiblePages().includes(Number(el.dataset.page))));
+    $("thumbGrid").querySelector(".thumb.active")?.scrollIntoView({ block: "center" });
+  } else if (els.toc.hidden) els.overlay.hidden = true;
+}
+$("btnThumbs").onclick = () => openThumbs(true);
+$("btnThumbsClose").onclick = () => openThumbs(false);
 
 document.addEventListener("keydown", (e) => {
   if (e.target === els.input) return;
@@ -402,7 +449,8 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "0") setZoom(1);
   else if (e.key.toLowerCase() === "f") toggleFull();
   else if (e.key.toLowerCase() === "t") openToc(els.toc.hidden);
-  else if (e.key === "Escape") openToc(false);
+  else if (e.key.toLowerCase() === "g") openThumbs($("thumbs").hidden);
+  else if (e.key === "Escape") { openToc(false); openThumbs(false); }
 });
 let resizeTimer;
 window.addEventListener("resize", () => {
