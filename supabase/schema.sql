@@ -11,6 +11,11 @@ create table if not exists public.books (
 );
 alter table public.books enable row level security;
 
+-- Table privileges (RLS policies below still decide which rows each role sees).
+-- New Supabase projects do not grant these automatically for SQL-created tables.
+grant select on public.books to anon;
+grant select, insert, update, delete on public.books to authenticated;
+
 drop policy if exists "public books readable" on public.books;
 create policy "public books readable" on public.books
   for select using (visibility = 'public' or auth.uid() = owner);
